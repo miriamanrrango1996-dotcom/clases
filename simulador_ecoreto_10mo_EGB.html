@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoReto EGB | Simulador de aprendizaje</title>
+<style>
+:root{--ink:#17233b;--muted:#63718a;--purple:#6537a5;--violet:#8b5bd0;--cyan:#19a7a0;--gold:#f1b84b;--bg:#f4f6fb;--card:#fff;--line:#e3e8f1;--good:#16845b;--bad:#b84c4c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#442278,#7549b5 65%,#159b9b);color:white;padding:24px max(22px,calc((100% - 1120px)/2))}
+header .brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-weight:700}header h1{margin:8px 0 4px;font-size:clamp(25px,4vw,38px)}header p{margin:0;max-width:760px;opacity:.9}
+main{max-width:1120px;margin:26px auto;padding:0 18px 50px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 26px #1d2b4710;margin-bottom:18px}
+h2{font-size:22px;margin:0 0 10px}h3{margin:0 0 8px;font-size:18px}.muted{color:var(--muted)}.small{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.two{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+label{display:block;font-weight:650;margin:12px 0 5px}input{width:100%;padding:12px 13px;border:1px solid #cfd7e5;border-radius:10px;font:inherit}
+button{border:0;border-radius:11px;padding:12px 18px;background:var(--purple);color:white;font:inherit;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#ede7f7;color:#4e2b80}.teal{background:#e1f5f2;color:#126e69}.gold{background:#fff3d9;color:#79530b}
+.level{border:1px solid var(--line);border-radius:15px;padding:18px;background:#fff;position:relative}.level .tag{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--purple)}.level p{color:var(--muted);min-height:68px}.level.locked{opacity:.55;background:#f8f9fc}.level .state{font-size:12px;font-weight:700;color:var(--good)}
+.bar{height:9px;border-radius:99px;background:#e9edf5;overflow:hidden;margin:12px 0}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));width:0%}
+.kpis{display:flex;gap:12px;flex-wrap:wrap}.kpi{background:#f6f3fb;border-radius:12px;padding:10px 14px;min-width:120px}.kpi strong{display:block;font-size:22px;color:var(--purple)}
+.scenario{background:linear-gradient(135deg,#f5f0fc,#edf9f8);border-radius:14px;padding:18px;margin:14px 0}.scenario b{color:#4d2b80}
+.options{display:grid;gap:10px;margin:14px 0}.option{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;cursor:pointer}.option:hover{border-color:var(--violet)}.option input{width:auto;margin-top:5px;accent-color:var(--purple)}
+.feedback{padding:13px;border-radius:10px;margin:12px 0}.feedback.good{background:#e7f6ef;color:#155d43}.feedback.bad{background:#fff0ef;color:#853b37}
+.hidden{display:none!important}.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#eee8f8;color:#59338b;font-size:12px;font-weight:800;margin-right:5px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:800px){.grid,.two{grid-template-columns:1fr}.level p{min-height:0}.panel{padding:18px}}
+@media print{body{background:#fff}.no-print,header .brand,.actions{display:none!important}main{max-width:none;margin:0;padding:0}.panel{box-shadow:none;break-inside:avoid;border:1px solid #bbb}.report-print{display:block!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">Ecosistema de aprendizaje · 10.º EGB</div>
+ <h1>EcoReto EGB</h1>
+ <p>Aprende resolviendo desafíos de tu comunidad. Investiga, calcula, decide y argumenta con responsabilidad.</p>
+</header>
+<main>
+<section id="register" class="panel">
+ <div class="two">
+  <div>
+   <span class="pill">Bienvenida/o</span>
+   <h2>Inicia tu recorrido de aprendizaje</h2>
+   <p class="muted">Registra tus nombres y apellidos para guardar el avance en este dispositivo y generar tu reporte de resultados.</p>
+   <label for="studentName">Nombres y apellidos</label>
+   <input id="studentName" maxlength="90" placeholder="Ej. Ana Lucía Pérez González" autocomplete="name">
+   <label for="institution">Institución educativa (opcional)</label>
+   <input id="institution" maxlength="100" placeholder="Nombre de la institución">
+   <div style="margin-top:18px"><button id="startBtn">Ingresar al simulador →</button></div>
+   <p id="registerError" class="small" style="color:var(--bad)"></p>
+  </div>
+  <div class="scenario">
+   <b>Tu misión</b>
+   <h3>Una comunidad que necesita soluciones</h3>
+   <p>La institución quiere mejorar un espacio común con recursos limitados. Tu equipo deberá analizar un presupuesto, interpretar datos, comunicar una propuesta y tomar decisiones sostenibles e inclusivas.</p>
+   <p class="small">Duración estimada: 25–35 minutos · 3 niveles · 9 retos</p>
+  </div>
+ </div>
+</section>
+
+<section id="dashboard" class="hidden">
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+   <div><span class="pill">Panel del estudiante</span><h2 id="welcome"></h2><p class="muted">Completa los niveles en orden. Cada reto ofrece retroalimentación inmediata.</p></div>
+   <button class="secondary no-print" id="resetBtn">Reiniciar recorrido</button>
+  </div>
+  <div class="kpis">
+   <div class="kpi"><strong id="doneCount">0/9</strong><span class="small muted">Retos completados</span></div>
+   <div class="kpi"><strong id="average">—</strong><span class="small muted">Promedio /10</span></div>
+   <div class="kpi"><strong id="currentLevel">Básico</strong><span class="small muted">Ruta actual</span></div>
+  </div>
+  <div class="bar"><span id="progressBar"></span></div>
+ </div>
+ <div class="panel">
+  <h2>Rutas de aprendizaje</h2>
+  <div class="grid" id="levels"></div>
+ </div>
+ <div class="panel hidden" id="activity">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><span id="levelTag" class="pill"></span><span id="competencyTag" class="pill"></span></div><span class="small muted" id="questionCount"></span></div>
+  <h2 id="activityTitle"></h2>
+  <div class="scenario"><b>Situación problemática</b><p id="scenarioText"></p></div>
+  <h3 id="questionText"></h3>
+  <form id="answerForm">
+   <div id="answerOptions" class="options"></div>
+   <button type="submit" id="submitBtn">Comprobar respuesta</button>
+  </form>
+  <div id="feedback" class="hidden" aria-live="polite"></div>
+  <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+   <button id="nextBtn" class="hidden">Siguiente reto →</button>
+   <button id="backBtn" class="secondary">Volver a las rutas</button>
+  </div>
+ </div>
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+   <div><h2>Reporte de aprendizaje</h2><p class="muted">Consulta tus puntajes y retroalimentación por competencia.</p></div>
+   <button id="reportBtn" class="teal">Ver y generar reporte PDF</button>
+  </div>
+  <div id="report" class="hidden"></div>
+ </div>
+</section>
+</main>
+<footer>EcoReto EGB · Recurso didáctico demostrativo · Currículo Priorizado EGB, Subnivel Superior (2025)</footer>
+<script>
+const levels = [
+ {name:"Básico",desc:"Reconoce el problema, identifica datos relevantes y aplica operaciones para organizar recursos.",color:"Básico"},
+ {name:"Medio",desc:"Compara alternativas, interpreta información y justifica decisiones con evidencias.",color:"Medio"},
+ {name:"Avanzado",desc:"Integra datos, evalúa impactos y comunica una propuesta viable, ética y sostenible.",color:"Avanzado"}
+];
+const tasks = [
+ {level:0,title:"Organizamos el presupuesto",competency:"Matemática",scenario:"El consejo estudiantil dispone de $240 para mejorar el espacio de lectura. Se propone comprar 6 mesas pequeñas a $28 cada una y reservar el dinero restante para materiales.",q:"¿Cuánto dinero quedará después de comprar las seis mesas?",opts:["$72","$168","$212","$240"],correct:0,why:"Se calcula 6 × 28 = 168. Luego 240 − 168 = 72. La respuesta correcta es $72.",skill:"M.4.1.64–66: formas de pago, planes de gasto y priorización de recursos."},
+ {level:0,title:"Leemos la información",competency:"Comunicacional",scenario:"En una consulta a 40 estudiantes, 18 prefieren un espacio de lectura, 14 prefieren un área verde y 8 prefieren juegos de mesa.",q:"¿Qué conclusión está respaldada directamente por los datos?",opts:["Todos prefieren leer.","La opción más elegida fue el espacio de lectura.","Nadie quiere un área verde.","La mitad eligió juegos de mesa."],correct:1,why:"18 es la frecuencia más alta. Una conclusión válida debe corresponder a los datos y no generalizar más allá de ellos.",skill:"Comprensión e interpretación de información para comunicar conclusiones."},
+ {level:0,title:"Cuidamos el trabajo en equipo",competency:"Socioemocional",scenario:"Dos integrantes del equipo discrepan sobre cómo distribuir el presupuesto. Una persona se molesta y deja de participar.",q:"¿Qué acción favorece una solución colaborativa?",opts:["Ignorar a la persona que está molesta.","Imponer la decisión de quien coordina.","Escuchar las razones, acordar criterios y distribuir responsabilidades.","Cancelar el proyecto."],correct:2,why:"Escuchar activamente, establecer criterios compartidos y repartir responsabilidades fortalece la empatía y la colaboración.",skill:"Autorregulación, empatía, diálogo y toma de decisiones responsables."},
+ {level:1,title:"Comparamos planes de compra",competency:"Matemática",scenario:"El equipo compara dos proveedores. Proveedor A: 4 bancas por $136. Proveedor B: 5 bancas por $160. Las bancas tienen las mismas características.",q:"¿Qué proveedor ofrece el menor costo por banca?",opts:["A, porque cuesta $34 por banca.","B, porque cuesta $32 por banca.","A, porque cuesta $40 por banca.","Ambos cuestan lo mismo."],correct:1,why:"A: 136 ÷ 4 = $34 por banca. B: 160 ÷ 5 = $32 por banca. Corrección: el menor costo es B, $32 por banca.",skill:"Razonamiento proporcional, cálculo e interpretación en una situación cotidiana.",fix:true},
+ {level:1,title:"Interpretamos un gráfico",competency:"Digital y matemática",scenario:"Durante tres semanas se registró el consumo de botellas plásticas en la institución: semana 1 = 90; semana 2 = 72; semana 3 = 54.",q:"¿Qué patrón describe correctamente los datos?",opts:["Aumenta 18 botellas cada semana.","Disminuye 18 botellas cada semana.","Disminuye 9 botellas cada semana.","No existe variación."],correct:1,why:"90 − 72 = 18 y 72 − 54 = 18. El consumo disminuye en 18 botellas por semana. Conviene representar los datos en una gráfica para comunicar el patrón.",skill:"Análisis de datos, representación e interpretación de información."},
+ {level:1,title:"Verificamos información digital",competency:"Digital",scenario:"Un integrante comparte una publicación que afirma que una aplicación desconocida entrega premios si se ingresan nombres, teléfonos y contraseñas institucionales.",q:"¿Cuál es la respuesta más segura y responsable?",opts:["Ingresar los datos para comprobarlo.","Reenviar la publicación a todo el curso.","Verificar la fuente, no compartir contraseñas y reportar el mensaje sospechoso.","Usar la misma contraseña en todas las cuentas."],correct:2,why:"La ciudadanía digital implica proteger datos personales, verificar fuentes y evitar compartir credenciales.",skill:"Uso responsable, seguro y ético de herramientas y entornos digitales."},
+ {level:2,title:"Diseñamos una propuesta sostenible",competency:"Matemática y sostenibilidad",scenario:"El equipo tiene $300. La propuesta contempla iluminación eficiente por $120, plantas por $85 y recipientes de separación de residuos por $75. Además, debe reservar al menos $30 para imprevistos.",q:"¿La propuesta cumple el presupuesto y la reserva mínima?",opts:["Sí: cuesta $280 y quedan $20.","No: cuesta $280 y quedan $20, menos de la reserva requerida.","Sí: cuesta $250 y quedan $50.","No: cuesta $310 y excede el presupuesto."],correct:1,why:"120 + 85 + 75 = 280. Quedan 300 − 280 = 20; no alcanza la reserva mínima de $30. Se debe ajustar la propuesta.",skill:"Modelación de una situación financiera, operaciones y priorización."},
+ {level:2,title:"Argumentamos con evidencias",competency:"Comunicacional",scenario:"La propuesta final debe presentarse a la comunidad. El equipo dispone de datos de costos, resultados de una encuesta y beneficios ambientales esperados.",q:"¿Qué estructura hace más sólida la presentación?",opts:["Una opinión personal sin datos.","Una lista de compras sin explicar su propósito.","Problema, evidencias, alternativas, costos, beneficios y conclusión justificada.","Únicamente imágenes decorativas."],correct:2,why:"Una argumentación clara presenta el problema, evidencia verificable, alternativas y una conclusión coherente con los datos.",skill:"Producción de textos expositivos y argumentativos, claridad y coherencia."},
+ {level:2,title:"Tomamos una decisión integral",competency:"Socioemocional y cívica",scenario:"La propuesta beneficia a la mayoría, pero una parte del estudiantado indica que el espacio no es accesible para personas con movilidad reducida.",q:"¿Qué decisión refleja inclusión, justicia y responsabilidad?",opts:["Mantener el diseño porque ya fue aprobado.","Escuchar a quienes identificaron la barrera y rediseñar el espacio para garantizar accesibilidad.","Excluir a ese grupo de la actividad.","Decidir sin consultar para ahorrar tiempo."],correct:1,why:"Una solución responsable considera distintas necesidades, promueve participación y busca eliminar barreras de acceso.",skill:"Inclusión, empatía, participación, ética y responsabilidad social."}
+];
+let state={name:"",institution:"",answers:{},scores:{},active:null};
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem("ecoretoEGB",JSON.stringify(state))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem("ecoretoEGB"));if(s&&s.name)state=s}catch(e){}}
+function scoreTask(i,choice){const t=tasks[i];return choice===t.correct?10:0}
+function completed(i){return Object.prototype.hasOwnProperty.call(state.answers,i)}
+function levelDone(l){return tasks.map((t,i)=>({t,i})).filter(x=>x.t.level===l).every(x=>completed(x.i))}
+function levelOpen(l){return l===0||levelDone(l-1)}
+function update(){
+ const done=Object.keys(state.answers).length, vals=Object.values(state.scores);
+ $("doneCount").textContent=done+"/9";$("average").textContent=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"—";
+ $("progressBar").style.width=(done/9*100)+"%";
+ $("currentLevel").textContent=levelDone(2)?"Completado":levelDone(1)?"Avanzado":levelDone(0)?"Medio":"Básico";
+ $("levels").innerHTML=levels.map((l,i)=>`<div class="level ${levelOpen(i)?"":"locked"}"><div class="tag">Ruta ${i+1}</div><h3>${l.name}</h3><p>${l.desc}</p><div class="state">${levelDone(i)?"✓ Completada":levelOpen(i)?"Disponible":"🔒 Completa la ruta anterior"}</div><div style="margin-top:12px"><button ${levelOpen(i)?"":"disabled"} onclick="openLevel(${i})">${levelDone(i)?"Revisar ruta":"Entrar a la ruta"} →</button></div></div>`).join("");
+}
+function openLevel(l){
+ if(!levelOpen(l))return;
+ const idx=tasks.findIndex((t,i)=>t.level===l&&!completed(i));
+ if(idx<0){alert("Ya completaste esta ruta. Puedes revisar tus resultados.");return}
+ openTask(idx);
+}
+function openTask(i){
+ state.active=i;const t=tasks[i];
+ $("activity").classList.remove("hidden");$("levelTag").textContent="Ruta "+levels[t.level].name;$("competencyTag").textContent=t.competency;
+ $("questionCount").textContent="Reto "+(i+1)+" de 9";$("activityTitle").textContent=t.title;$("scenarioText").textContent=t.scenario;$("questionText").textContent=t.q;
+ $("answerOptions").innerHTML=t.opts.map((o,j)=>`<label class="option"><input type="radio" name="answer" value="${j}" ${completed(i)?"disabled":""} ${completed(i)&&state.answers[i]===j?"checked":""}><span>${o}</span></label>`).join("");
+ $("feedback").className="hidden";$("feedback").textContent="";
+ if(completed(i)){showFeedback(i,state.answers[i]);$("submitBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden")}
+ else{$("submitBtn").classList.remove("hidden");$("nextBtn").classList.add("hidden")}
+ $("activity").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("answerForm").addEventListener("submit",e=>{
+ e.preventDefault();const selected=document.querySelector('input[name="answer"]:checked');
+ if(!selected){$("feedback").className="feedback bad";$("feedback").textContent="Selecciona una respuesta antes de continuar.";return}
+ const i=state.active,choice=Number(selected.value);state.answers[i]=choice;state.scores[i]=scoreTask(i,choice);save();
+ document.querySelectorAll('input[name="answer"]').forEach(x=>x.disabled=true);
+ showFeedback(i,choice);$("submitBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");update();
+});
+function showFeedback(i,choice){
+ const t=tasks[i],ok=choice===t.correct;const f=$("feedback");
+ f.className="feedback "+(ok?"good":"bad");
+ f.innerHTML=`<strong>${ok?"¡Muy bien!":"Vamos a reforzar este aprendizaje."}</strong><br>${t.why}<br><span class="small"><b>Vinculación curricular:</b> ${t.skill}</span><br><b>Puntaje del reto:</b> ${ok?"10/10":"0/10"}`;
+}
+$("nextBtn").addEventListener("click",()=>{
+ const i=state.active,l=tasks[i].level;
+ const next=tasks.findIndex((t,j)=>t.level===l&&!completed(j));
+ if(next>=0){openTask(next);return}
+ $("activity").classList.add("hidden");update();
+ const nextLevel=l+1;
+ if(nextLevel<3&&levelOpen(nextLevel))openLevel(nextLevel);
+ else if(levelDone(2))renderReport();
+});
+$("backBtn").addEventListener("click",()=>{$("activity").classList.add("hidden");update()});
+function renderReport(){
+ const done=Object.keys(state.answers).length;
+ const comp=["Comunicacional","Matemática","Digital","Socioemocional","Matemática y sostenibilidad","Digital y matemática","Socioemocional y cívica"];
+ const groups=[
+  {name:"Competencia matemática",ids:[0,3,4,6]},
+  {name:"Competencia comunicacional",ids:[1,7]},
+  {name:"Competencia digital",ids:[4,5]},
+  {name:"Competencia socioemocional",ids:[2,8]}
+ ];
+ let overall=done?Object.values(state.scores).reduce((a,b)=>a+b,0)/done:0;
+ let rows=groups.map(g=>{
+  const vals=g.ids.filter(i=>completed(i)).map(i=>state.scores[i]);
+  const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+  let fb=avg===null?"Aún no hay evidencias suficientes.":avg>=8?"Desempeño satisfactorio: aplica los aprendizajes en situaciones contextualizadas.": "Necesita refuerzo: revisa los procedimientos, contrasta datos y vuelve a resolver situaciones similares.";
+  return `<tr><td>${g.name}</td><td>${avg===null?"—":avg.toFixed(1)+"/10"}</td><td>${fb}</td></tr>`;
+ }).join("");
+ const missing=tasks.map((t,i)=>completed(i)?null:t.title).filter(Boolean);
+ const overallFeedback=done===0?"Aún no existen resultados registrados.":overall>=8?"Demuestras un desempeño satisfactorio en los retos completados. Continúa aplicando tus conocimientos a situaciones nuevas.":overall>=5?"Has desarrollado parte de los aprendizajes. Revisa la retroalimentación de cada reto y practica los contenidos con menor puntaje.":"Necesitas reforzar los aprendizajes evaluados. Retoma los conceptos, solicita acompañamiento y vuelve a practicar.";
+ $("report").innerHTML=`<div class="report-print"><h2>Reporte individual de aprendizaje</h2><p><b>Estudiante:</b> ${esc(state.name)}<br><b>Institución:</b> ${esc(state.institution||"No registrada")}<br><b>Fecha:</b> ${new Date().toLocaleDateString("es-EC")}</p><div class="kpis"><div class="kpi"><strong>${overall.toFixed(1)}/10</strong><span class="small muted">Promedio de retos realizados</span></div><div class="kpi"><strong>${done}/9</strong><span class="small muted">Retos completados</span></div></div><h3>Resultados por competencia</h3><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:left;border-bottom:1px solid #bbb;padding:8px">Competencia</th><th style="text-align:left;border-bottom:1px solid #bbb;padding:8px">Puntaje /10</th><th style="text-align:left;border-bottom:1px solid #bbb;padding:8px">Retroalimentación</th></tr></thead><tbody>${rows}</tbody></table><h3 style="margin-top:18px">Retroalimentación global</h3><p>${overallFeedback}</p><h3>Detalle de los retos</h3><ul>${tasks.map((t,i)=>`<li><b>${t.title}:</b> ${completed(i)?state.scores[i]+"/10":"Pendiente"} — ${t.skill}</li>`).join("")}</ul>${missing.length?`<p><b>Retos pendientes:</b> ${missing.map(esc).join(", ")}</p>`:"<p><b>Estado:</b> Has completado todas las rutas de aprendizaje.</p>"}<p class="small muted">Instrumento formativo de práctica. Los resultados reflejan las respuestas registradas en este simulador y no sustituyen la evaluación docente integral.</p></div><div class="no-print" style="margin-top:16px"><button onclick="window.print()">Imprimir / Guardar como PDF</button></div>`;
+ $("report").classList.remove("hidden");$("report").scrollIntoView({behavior:"smooth"});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("reportBtn").addEventListener("click",renderReport);
+$("startBtn").addEventListener("click",()=>{
+ const n=$("studentName").value.trim();if(n.split(/\s+/).length<2){$("registerError").textContent="Escribe al menos nombres y apellidos para continuar.";return}
+ state.name=n;state.institution=$("institution").value.trim();save();showDashboard();
+});
+function showDashboard(){$("register").classList.add("hidden");$("dashboard").classList.remove("hidden");$("welcome").textContent="¡Hola, "+state.name+"!";update()}
+$("resetBtn").addEventListener("click",()=>{
+ if(confirm("¿Deseas borrar el avance de este dispositivo y comenzar nuevamente?")){state={name:state.name,institution:state.institution,answers:{},scores:{},active:null};save();$("report").classList.add("hidden");$("activity").classList.add("hidden");update()}
+});
+load();
+if(state.name)showDashboard();
+</script>
+</body>
+</html>
